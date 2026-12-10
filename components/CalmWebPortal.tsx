@@ -145,7 +145,7 @@ export function CalmWebPortal() {
   const runIdRef = useRef<number>(0);
   const abortRef = useRef<AbortController | null>(null);
 
-  const [peerUrl, setPeerUrl] = useState<string>("/peers/gemeente-demo/civic_notice_helper");
+  const [peerUrl, setPeerUrl] = useState<string>("https://calmweb-gemeente-demo.vercel.app/civic_notice_helper");
   const [peerResult, setPeerResult] = useState<PeerInspectionResult | null>(null);
 
   const applyTheme = useCallback((next: CalmTheme) => {

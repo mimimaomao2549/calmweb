@@ -1076,7 +1076,7 @@ export async function loadAgenticBundle(): Promise<{
   network: NetworkDefinition;
   links: LinksManifest;
 }> {
-  const manifestRes = await fetch("/agent-manifest.json", { cache: "no-store", credentials: "omit" });
+  const manifestRes = await fetch("/agent-manifest.json", { cache: "no-store", credentials: "same-origin" });
   if (!manifestRes.ok) {
     throw new Error(`Failed to fetch /agent-manifest.json (${manifestRes.status})`);
   }
@@ -1094,8 +1094,8 @@ export async function loadAgenticBundle(): Promise<{
 
   const linksPath = manifest.links_manifest || "/links.json";
   const [netRes, linksRes] = await Promise.all([
-    fetch(netAbs.pathname, { cache: "no-store", redirect: "error", credentials: "omit" }),
-    fetch(linksPath, { cache: "no-store", credentials: "omit" }),
+    fetch(netAbs.pathname, { cache: "no-store", redirect: "error", credentials: "same-origin" }),
+    fetch(linksPath, { cache: "no-store", credentials: "same-origin" }),
   ]);
 
   if (!netRes.ok) {
