@@ -1,0 +1,105 @@
+{
+  "manifest_version": "0.3",
+  "site_name": "CalmWeb",
+  "description": "Browser-native plain-language letter helper with verifiable on-device extraction, Open Agentic Web MVP peer composition, and header-only BYOK routing.",
+  "license": "MIT",
+  "networks": [
+    {
+      "name": "calm_civic_portal",
+      "front_man": "calm_front_triage",
+      "hocon": "/networks/calm_civic_portal.network.json",
+      "description": "Portable multi-agent civic letter pipeline with local site actions and consent-gated peer procedural verification."
+    }
+  ],
+  "llm_router": {
+    "mode": "byok",
+    "key_transport": "http-header-only",
+    "require_https": true,
+    "default_provider": "local-extractive-engine",
+    "supported_providers": [
+      {
+        "id": "local-extractive-engine",
+        "label": "Local Browser Extractor (On-device, no API key)",
+        "default_model": "calmweb-extractive-v4",
+        "endpoint_hint": "browser://local-runtime"
+      },
+      {
+        "id": "gemini",
+        "label": "Google Gemini (HTTPS BYOK via x-goog-api-key header)",
+        "default_model": "gemini-2.5-flash",
+        "endpoint_hint": "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+      },
+      {
+        "id": "openai",
+        "label": "OpenAI API (HTTPS BYOK via Authorization header)",
+        "default_model": "gpt-4o-mini",
+        "endpoint_hint": "https://api.openai.com/v1/chat/completions"
+      }
+    ]
+  },
+  "peer_policy": "strict",
+  "allowed_peers": [
+    "self"
+  ],
+  "links_manifest": "/links.json",
+  "actions": {
+    "protocol": "browser-local-tools",
+    "agentTools": [
+      "switch_accessible_theme",
+      "emit_single_action_card",
+      "check_text_contrast",
+      "inspect_peer_manifest"
+    ],
+    "toolSchemas": [
+      {
+        "name": "switch_accessible_theme",
+        "description": "Switches the active 60-30-10 anti-glare theme.",
+        "effect": "ui_preference",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "theme": { "type": "string", "enum": ["warm-paper", "sage-mist", "calm-slate"] }
+          },
+          "required": ["theme"]
+        }
+      },
+      {
+        "name": "emit_single_action_card",
+        "description": "Validates and emits a single-action card summary payload ({ emitted, confidence, headline }).",
+        "effect": "read",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "confidence": { "type": "string" },
+            "headline": { "type": "string", "minLength": 1, "pattern": "\\S" }
+          }
+        }
+      },
+      {
+        "name": "check_text_contrast",
+        "description": "Computes exact WCAG 2.2 contrast ratio between two hex colors.",
+        "effect": "read",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "fg": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+            "bg": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" }
+          },
+          "required": ["fg", "bg"]
+        }
+      },
+      {
+        "name": "inspect_peer_manifest",
+        "description": "Requests explicit user consent before fetching and instantiating an allowlisted peer network URL.",
+        "effect": "network_read",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "url": { "type": "string", "minLength": 1, "pattern": "\\S" }
+          },
+          "required": ["url"]
+        }
+      }
+    ]
+  }
+}

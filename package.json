@@ -1,0 +1,30 @@
+{
+  "name": "calmweb",
+  "version": "1.0.0",
+  "private": false,
+  "description": "CalmWeb — Browser-native plain-language letter reader with verifiable local extraction, strict peer allowlisting, and header-only BYOK routing",
+  "license": "MIT",
+  "scripts": {
+    "dev": "next dev -p 3010",
+    "build": "next build",
+    "start": "next start -p 3010",
+    "test:spec": "node scripts/validate-agentic-spec.mjs",
+    "test:behavior": "node scripts/test-behavior.mjs",
+    "test": "npm run test:spec && npm run test:behavior"
+  },
+  "dependencies": {
+    "framer-motion": "^12.4.7",
+    "lucide-react": "^0.475.0",
+    "next": "^15.2.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.0.9",
+    "@types/node": "^22.13.5",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "tailwindcss": "^4.0.9",
+    "typescript": "^5.7.3"
+  }
+}

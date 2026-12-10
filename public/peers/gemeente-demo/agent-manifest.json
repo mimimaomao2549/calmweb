@@ -1,0 +1,24 @@
+{
+  "manifest_version": "0.3",
+  "site_name": "Gemeente Demo Civic Rules Peer",
+  "description": "Companion Open Agentic Web peer publishing declarative Dutch statutory procedure windows (Belastingdienst 6-week objection, BRP 5-day registration, Huurcommissie deposit return) without receiving raw user letters.",
+  "license": "MIT",
+  "networks": [
+    {
+      "name": "civic_notice_helper",
+      "front_man": "dutch_statutory_advisor",
+      "hocon": "networks/civic_notice_helper.network.json",
+      "description": "Declarative 2-node Dutch civic statutory procedure & portal verification network."
+    }
+  ],
+  "llm_router": {
+    "mode": "byok",
+    "key_transport": "http-header-only",
+    "require_https": true,
+    "default_provider": "local-extractive-engine"
+  },
+  "peer_policy": "strict",
+  "allowed_peers": [
+    "self"
+  ]
+}

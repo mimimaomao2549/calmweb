@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "networks": {
+    "calm_civic_portal": {
+      "dutch_civic_rules_peer": "/peers/gemeente-demo/civic_notice_helper"
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "metadata": {
+    "spec_profile": "open-agentic-web-0.3",
+    "description": "Versioned Dutch statutory civic rules peer (2026-Q4) supplying official procedural windows and verified portals for nonsensitive topic queries.",
+    "rules_version": "nl-civic-2026.4",
+    "statutory_rules": {
+      "tax": {
+        "authority": "Belastingdienst (AWR)",
+        "window_nl": "Wettelijke bezwaartermijn: 6 weken na dagtekening van de definitieve aanslag.",
+        "window_en": "Statutory objection window: 6 weeks from the assessment date (Belastingdienst).",
+        "window_zh": "荷蘭法定申訴期限：稅單發文日（dagtekening）起 6 週內可提出異議（bezwaar）。",
+        "window_ar": "المهلة القانونية للاعتراض: 6 أسابيع من تاريخ إصدار الإشعار الضريبي (Belastingdienst).",
+        "source_url": "https://www.belastingdienst.nl/wps/wcm/connect/nl/bezwaar-en-beroep/content/eisen-bezwaar"
+      },
+      "address": {
+        "authority": "Gemeente / BRP (Wet BRP)",
+        "window_nl": "Wettelijke meldtermijn: binnen 5 dagen na verhuizing doorgeven bij uw gemeente.",
+        "window_en": "Statutory BRP rule: report address changes to your municipality within 5 days of moving.",
+        "window_zh": "荷蘭戶籍法（Wet BRP）：搬家後 5 日內須向居住地市政府（Gemeente）申報。",
+        "window_ar": "قانون السجل المدني (Wet BRP): يجب تسجيل العنوان الجديد لدى البلدية خلال 5 أيام من الانتقال.",
+        "source_url": "https://www.rijksoverheid.nl/onderwerpen/gemeenten/vraag-en-antwoord/wanneer-moet-ik-mijn-verhuizing-doorgeven"
+      },
+      "lease": {
+        "authority": "Wet goed verhuurderschap (BW 7:261b)",
+        "window_nl": "Wettelijke borgtermijn: verhuurder moet waarborgsom binnen 14 dagen terugbetalen (30 dagen bij verrekening).",
+        "window_en": "Statutory deposit rule (BW 7:261b): landlord must return deposit within 14 days (30 days if deductions apply).",
+        "window_zh": "荷蘭租賃法（BW 7:261b）：房東須於退租後 14 天內退還押金（若有扣款結算最長 30 天）。",
+        "window_ar": "قانون الإيجار الهولندي (BW 7:261b): يجب إعادة التأمين خلال 14 يوماً (أو 30 يوماً عند وجود خصومات).",
+        "source_url": "https://www.rijksoverheid.nl/onderwerpen/woning-huren/vraag-en-antwoord/hoe-hoog-mag-de-borg-zijn-als-ik-een-woning-huur"
+      },
+      "clinic": {
+        "authority": "Nederlandse Zorgautoriteit (WGBO)",
+        "window_nl": "Patiëntrecht (WGBO): bij onduidelijke nuchter- of nazorginstructies altijd vooraf de polikliniek bellen.",
+        "window_en": "Patient safety (WGBO): always confirm fasting or aftercare instructions directly with your outpatient clinic.",
+        "window_zh": "荷蘭病患權利法（WGBO）：若禁食或術後醫囑有任何疑問，請務必直接致電門診確認。",
+        "window_ar": "حقوق المرضى (WGBO): تحقق دائماً مباشرة من العيادة في حال وجود أي التباس حول الصيام أو الرعاية اللاحقة.",
+        "source_url": "https://www.rijksoverheid.nl/onderwerpen/rechten-van-patient-en-privacy"
+      }
+    }
+  },
+  "network_name": "civic_notice_helper",
+  "front_man": "dutch_statutory_advisor",
+  "llm_config": {
+    "model_name": "calmweb-extractive-v4"
+  },
+  "sly_data_policy": {
+    "default": "deny",
+    "allowed_downstream_fields": []
+  },
+  "tools": [
+    {
+      "name": "dutch_statutory_advisor",
+      "role": "Dutch Statutory Procedure Advisor",
+      "function": {
+        "description": "Looks up verified Dutch statutory objection, BRP, deposit, or WGBO procedural windows from declarative peer metadata using only nonsensitive topic classification.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "topic": { "type": "string", "enum": ["tax", "address", "lease", "clinic", "general"] },
+            "outputLang": { "type": "string", "enum": ["nl", "en", "zh-Hant", "ar"] }
+          },
+          "required": ["topic"]
+        }
+      },
+      "instructions": "Return only the grounded statutory window and official government reference URL for the requested civic topic. Never request raw letter PII.",
+      "tools": ["statutory_citation_formatter"]
+    },
+    {
+      "name": "statutory_citation_formatter",
+      "role": "Plain-Language Citation Formatter",
+      "function": {
+        "description": "Formats the statutory guidance and authority source for display on the caller's summary card.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "topic": { "type": "string" }
+          },
+          "required": ["topic"]
+        }
+      },
+      "instructions": "Format one concise, plain-language statutory note with its authority and official source URL.",
+      "tools": []
+    }
+  ]
+}

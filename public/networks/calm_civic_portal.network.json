@@ -1,0 +1,83 @@
+{
+  "metadata": {
+    "spec_profile": "open-agentic-web-0.3",
+    "description": "CalmWeb multilingual civic letter triage network with local site actions and optional peer procedural verification."
+  },
+  "network_name": "calm_civic_portal",
+  "front_man": "calm_front_triage",
+  "llm_config": {
+    "model_name": "calmweb-extractive-v4",
+    "temperature": 0.15
+  },
+  "sly_data_policy": {
+    "default": "deny",
+    "allowed_downstream_fields": []
+  },
+  "tools": [
+    {
+      "name": "calm_front_triage",
+      "role": "Script & Safety Triage",
+      "function": {
+        "description": "Detects language/direction, PII risk, and cancellation/negation clauses before delegating.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "rawText": { "type": "string" },
+            "outputLang": { "type": "string", "enum": ["nl", "en", "zh-Hant", "ar"] }
+          },
+          "required": ["rawText"]
+        }
+      },
+      "instructions": "Triage script, PII, and safety negations locally, then delegate to evidence_extractor.",
+      "tools": ["evidence_extractor"]
+    },
+    {
+      "name": "evidence_extractor",
+      "role": "Source-Backed Fact Extractor",
+      "function": {
+        "description": "Extracts dates with obligation semantics, role-tagged monetary amounts, and claim-linked verbatim evidence.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "rawText": { "type": "string" }
+          },
+          "required": ["rawText"]
+        }
+      },
+      "instructions": "Extract grounded facts and exact source spans, then delegate to action_planner.",
+      "tools": ["action_planner"]
+    },
+    {
+      "name": "action_planner",
+      "role": "Verified Action & Peer Coordinator",
+      "function": {
+        "description": "Builds one source-backed action plan, optionally delegates nonsensitive topic metadata to dutch_civic_rules_peer via links.json, and calls emit_single_action_card.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "outputLang": { "type": "string" }
+          },
+          "required": ["outputLang"]
+        }
+      },
+      "instructions": "Never invent payment or medical advice. Preserve ambiguity and cancellations. Optionally query dutch_civic_rules_peer for statutory windows.",
+      "tools": ["dutch_civic_rules_peer", "emit_single_action_card", "readability_auditor"]
+    },
+    {
+      "name": "readability_auditor",
+      "role": "EAA WCAG AAA Contrast Auditor",
+      "function": {
+        "description": "Invokes local site action check_text_contrast to verify active theme readability.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "fg": { "type": "string" },
+            "bg": { "type": "string" }
+          }
+        }
+      },
+      "instructions": "Verify primary text/canvas contrast >= 7.1:1 using check_text_contrast.",
+      "tools": ["check_text_contrast"]
+    }
+  ]
+}
