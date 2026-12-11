@@ -758,14 +758,29 @@ export function CalmWebPortal() {
       </div>
 
       <header className="no-print mb-10 flex flex-wrap items-center justify-between gap-4 pb-4" style={{ borderBottom: "1px solid var(--border-subtle)" }}>
-        <div className="flex items-center gap-2.5">
-          <span
-            className="inline-block h-2.5 w-2.5 rounded-full shrink-0"
-            style={{ backgroundColor: "var(--accent-primary)" }}
-            aria-hidden={true}
-          />
-          <h1 className="editorial-display text-2xl font-bold tracking-tight m-0">CalmWeb</h1>
-        </div>
+        <h1 className="m-0">
+          <button
+            type="button"
+            onClick={() => {
+              stopSpeech();
+              setRunError(null);
+              setStage("input");
+              if (typeof window !== "undefined") {
+                window.scrollTo({ top: 0, behavior: "auto" });
+              }
+            }}
+            aria-label="CalmWeb — Home"
+            className="quiet-btn inline-flex items-center gap-2.5 px-1.5 py-1 bg-transparent border-0 cursor-pointer text-start"
+            style={{ minHeight: "44px", color: "var(--text-primary)" }}
+          >
+            <span
+              className="inline-block h-2.5 w-2.5 rounded-full shrink-0"
+              style={{ backgroundColor: "var(--accent-primary)" }}
+              aria-hidden={true}
+            />
+            <span className="editorial-display text-2xl font-bold tracking-tight">CalmWeb</span>
+          </button>
+        </h1>
 
         <div className="flex flex-wrap items-center gap-2">
           <ThemeSwitcher
